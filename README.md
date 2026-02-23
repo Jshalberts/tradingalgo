@@ -158,3 +158,4 @@ risk:
 4. RL for quantitative trading: arXiv:2411.07585
 5. LLM-guided RL trading: arXiv:2508.02366
 6. JSE GBM vs PCR: MDPI study on ALSI forecasting
+"# tradingalgo" 
