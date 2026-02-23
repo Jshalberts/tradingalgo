@@ -1,0 +1,133 @@
+# ============================================================
+# Global Configuration – JSE Short-Term Trading Algorithm
+# ============================================================
+
+# --- Trading Universe ---
+symbols:
+  equities:
+    - "NPN.JO"   # Naspers
+    - "BHP.JO"   # BHP Group
+    - "AGL.JO"   # Anglo American
+    - "SOL.JO"   # Sasol
+    - "MTN.JO"   # MTN Group
+    - "FSR.JO"   # FirstRand
+    - "SBK.JO"   # Standard Bank
+    - "SHP.JO"   # Shoprite
+    - "CPI.JO"   # Capitec
+    - "ABG.JO"   # Absa Group
+  forex:
+    - "USDZAR=X"
+    - "EURZAR=X"
+    - "GBPZAR=X"
+    - "AUDZAR=X"
+  commodities:
+    - "GC=F"     # Gold
+    - "PL=F"     # Platinum
+    - "SI=F"     # Silver
+    - "BZ=F"     # Brent Crude
+  indices:
+    - "^J200.JO" # JSE All-Share
+    - "^GSPC"    # S&P 500
+    - "^VIX"     # Volatility Index
+
+# --- Timeframes ---
+timeframes:
+  primary: "1d"          # 1-day bars
+  secondary: "1h"        # 1-hour bars for intraday
+  horizon: 3             # Trading horizon in days
+  lookback: 252          # Days of history for feature calculation
+
+# --- Data Sources ---
+data:
+  provider: "yfinance"
+  start_date: "2010-01-01"
+  end_date: "auto"       # Auto = today
+  timezone: "Africa/Johannesburg"
+  raw_path: "data/raw/"
+  interim_path: "data/interim/"
+  features_path: "data/features/"
+  predictions_path: "data/predictions/"
+  meta_path: "data/meta/"
+
+# --- Margin & Position Sizing ---
+margin:
+  enabled: true
+  max_leverage: 3.0           # Maximum leverage (3x)
+  initial_margin_pct: 0.33    # Initial margin = 33% of position
+  maintenance_margin_pct: 0.25
+  margin_call_buffer: 0.05    # Extra buffer before margin call
+
+position_sizing:
+  method: "volatility_targeting"  # kelly | volatility_targeting | fixed_fractional
+  target_volatility: 0.15         # Annual 15% vol target
+  max_position_pct: 0.20          # Max 20% per single position
+  max_sector_pct: 0.40            # Max 40% per sector
+  kelly_fraction: 0.25            # Fractional Kelly
+
+# --- Protective Options ---
+options:
+  enabled: true
+  hedge_type: "protective_put"    # protective_put | collar | put_spread
+  delta_target: -0.20             # Target delta for hedge (20 delta put)
+  hedge_ratio: 1.0                # Hedge 100% of long equity exposure
+  expiry_days: 30                 # Days to expiration for options
+  roll_days_before_expiry: 5      # Roll options 5 days before expiry
+  max_premium_pct: 0.02           # Max 2% of portfolio value on premiums
+  volatility_surface: "implied"   # Use implied vol from market
+
+# --- Risk Management ---
+risk:
+  max_portfolio_drawdown: 0.10    # Stop trading at 10% drawdown
+  max_daily_loss: 0.03            # Stop if daily P&L < -3%
+  stop_loss_pct: 0.05             # 5% stop loss per trade
+  take_profit_pct: 0.08           # 8% take profit per trade
+  max_open_positions: 8
+  min_sharpe_threshold: 0.5       # Minimum acceptable Sharpe ratio
+  var_confidence: 0.95            # 95% VaR confidence
+  cvar_confidence: 0.99           # 99% CVaR confidence
+
+# --- Execution ---
+execution:
+  broker: "simulated"             # simulated | ib | ig | oanda
+  slippage_bps: 5                 # Basis points slippage per trade
+  commission_pct: 0.0035          # 0.35% JSE brokerage
+  min_trade_size: 1000            # Minimum ZAR 1,000 per trade
+  order_type: "market"            # market | limit
+  max_retries: 3
+
+# --- Model Ensemble Weights ---
+ensemble:
+  method: "stacking"              # stacking | voting | adaptive
+  weights:
+    arima: 0.10
+    garch: 0.05
+    kalman: 0.10
+    random_forest: 0.15
+    xgboost: 0.20
+    lgbm: 0.15
+    lstm: 0.15
+    cnn: 0.05
+    transformer: 0.05
+  meta_model: "xgboost"
+  adaptive_window: 30             # Days for adaptive weight calculation
+
+# --- Scheduling ---
+scheduling:
+  data_update: "0 7 * * 1-5"     # 07:00 SAST weekdays
+  feature_update: "30 7 * * 1-5"
+  signal_generation: "45 8 * * 1-5"
+  model_retrain: "0 2 * * 0"     # 02:00 SAST Sundays
+  portfolio_rebalance: "0 9 * * 1" # Monday 09:00
+
+# --- Logging ---
+logging:
+  level: "INFO"
+  file: "logs/trading.log"
+  max_bytes: 10485760
+  backup_count: 5
+
+# --- Portfolio ---
+portfolio:
+  initial_capital: 1000000       # ZAR 1,000,000
+  currency: "ZAR"
+  rebalance_threshold: 0.05      # Rebalance if drift > 5%

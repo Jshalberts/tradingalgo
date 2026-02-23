@@ -1,0 +1,130 @@
+# ============================================================
+# Model Hyperparameters Configuration
+# ============================================================
+
+arima:
+  auto_order: true            # Auto-select p,d,q
+  max_p: 5
+  max_d: 2
+  max_q: 5
+  seasonal: false
+  information_criterion: "aic"
+  default_order: [2, 1, 2]
+
+garch:
+  p: 1
+  q: 1
+  dist: "t"                   # Normal | t | skewt
+  vol_model: "GARCH"          # GARCH | EGARCH | GJR-GARCH
+  mean_model: "Constant"
+
+kalman:
+  observation_covariance: 0.001
+  transition_covariance: 0.0001
+  n_dim_state: 2              # Intercept + slope (hedge ratio)
+  em_iter: 10                 # EM iterations for initialization
+
+cointegration:
+  test: "engle-granger"       # engle-granger | johansen
+  confidence: 0.05
+  max_lag: 5
+
+random_forest:
+  n_estimators: 500
+  max_depth: 10
+  min_samples_split: 10
+  min_samples_leaf: 5
+  max_features: "sqrt"
+  n_jobs: -1
+  random_state: 42
+
+xgboost:
+  n_estimators: 500
+  max_depth: 6
+  learning_rate: 0.05
+  subsample: 0.8
+  colsample_bytree: 0.8
+  reg_alpha: 0.1
+  reg_lambda: 1.0
+  min_child_weight: 5
+  random_state: 42
+  tree_method: "hist"
+
+lightgbm:
+  n_estimators: 500
+  max_depth: 7
+  learning_rate: 0.05
+  num_leaves: 31
+  subsample: 0.8
+  colsample_bytree: 0.8
+  reg_alpha: 0.1
+  reg_lambda: 1.0
+  min_child_samples: 20
+  random_state: 42
+
+svm:
+  kernel: "rbf"
+  C: 1.0
+  epsilon: 0.1
+  gamma: "scale"
+  max_iter: 5000
+
+lstm:
+  units: [128, 64, 32]
+  dropout: 0.3
+  recurrent_dropout: 0.2
+  sequence_length: 20
+  batch_size: 32
+  epochs: 100
+  patience: 15               # Early stopping patience
+  learning_rate: 0.001
+  optimizer: "adam"
+
+cnn:
+  filters: [64, 32, 16]
+  kernel_sizes: [3, 3, 3]
+  pool_size: 2
+  dense_units: [64, 32]
+  dropout: 0.3
+  sequence_length: 20
+  batch_size: 32
+  epochs: 100
+  patience: 15
+  learning_rate: 0.001
+
+transformer:
+  d_model: 64
+  nhead: 8
+  num_encoder_layers: 3
+  dim_feedforward: 256
+  dropout: 0.1
+  sequence_length: 30
+  batch_size: 32
+  epochs: 100
+  patience: 20
+  learning_rate: 0.0001
+
+rl:
+  algorithm: "PPO"            # PPO | DQN | A2C
+  policy: "MlpPolicy"
+  total_timesteps: 500000
+  learning_rate: 0.0003
+  n_steps: 2048
+  batch_size: 64
+  n_epochs: 10
+  gamma: 0.99
+  gae_lambda: 0.95
+  clip_range: 0.2
+  ent_coef: 0.01
+  max_grad_norm: 0.5
+  reward_type: "sharpe"       # pnl | sharpe | risk_adjusted
+
+training:
+  walk_forward_splits: 5
+  train_pct: 0.80
+  val_pct: 0.10
+  test_pct: 0.10
+  min_train_samples: 252
+  retrain_frequency: "monthly"
+  feature_selection: true
+  max_features: 50
